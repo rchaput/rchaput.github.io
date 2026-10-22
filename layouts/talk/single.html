@@ -1,0 +1,73 @@
+{{ define "main" }}
+<article class="article-container max-w-4xl mx-auto py-12 px-6 md:px-12">
+    <!-- Header Section -->
+    <header class="mb-8">
+        <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white mb-4">{{ .Title }}</h1>
+
+        {{ with .Params.authors }}
+            <div class="text-xl text-gray-700 dark:text-gray-300 mb-4">
+                {{ delimit . ", " }}
+            </div>
+        {{ end }}
+
+        <!-- Links Section -->
+        {{ partial "talk-links.html" (dict "page" .) }}
+    </header>
+
+    <div class="space-y-8">
+        <!-- Metadata Section -->
+        <section>
+            <div class="mb-4">
+                <span class="text-gray-500 dark:text-gray-400 font-medium mr-2 uppercase tracking-wider">Date:</span>
+                <span class="text-gray-900 dark:text-gray-100">{{ partial "talk-dates.html" (dict "page" . "show_time" true) }}</span>
+            </div>
+            {{ with .Params.event }}
+                <div class="mb-4">
+                    <span class="text-gray-500 dark:text-gray-400 font-medium mr-2 uppercase tracking-wider">Event:</span>
+                    <span class="text-gray-900 dark:text-gray-100">
+                        {{ with $.Params.event_url }}
+                            <a href="{{ . }}" target="_blank" rel="noopener" class="text-blue-700 dark:text-blue-300 hover:underline">
+                        {{ end }}
+                        {{ . | markdownify }}
+                        {{ with $.Params.event_url }}
+                            </a>
+                        {{ end }}
+                    </span>
+                </div>
+            {{ end }}
+            {{ with .Params.location }}
+                <div class="mb-4">
+                    <span class="text-gray-500 dark:text-gray-400 font-medium mr-2 uppercase tracking-wider">Location:</span>
+                    <span class="text-gray-900 dark:text-gray-100">{{ . | markdownify }}</span>
+                </div>
+            {{ end }}
+        </section>
+
+        <!-- Abstract Section -->
+        {{ with .Params.abstract }}
+            <section>
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Abstract</h2>
+                <div class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed prose prose-blue dark:prose-invert max-w-none">
+                    {{ . | markdownify }}
+                </div>
+            </section>
+        {{ end }}
+
+        <!-- Main Content -->
+        {{ with .Content }}
+            <section class="prose prose-blue dark:prose-invert max-w-none">
+                {{ . }}
+            </section>
+        {{ end }}
+
+        <!-- List of tags (rounded chips) -->
+        {{ with .Params.tags }}
+            <section class="flex flex-wrap items-center gap-1">
+                {{ range . }}
+                    <span class="badge badge-light">{{ . }}</span>
+                {{ end }}
+            </section>
+        {{ end }}
+    </div>
+</article>
+{{ end }}

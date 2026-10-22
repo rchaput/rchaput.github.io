@@ -1,0 +1,42 @@
+{{ $page := .page }}
+
+<div
+    class="talk-card bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover:shadow-md transition-shadow duration-300"
+    data-year="{{ dateFormat "2006" $page.Date }}"
+>
+
+    <!-- Metadata Row -->
+    <div class="talk-metadata gap-y-1 font-medium mb-3 leading-tight text-sm text-gray-600 dark:text-gray-400">
+        {{ with $page.Params.authors }}
+            <div class="talk-authors mb-1">{{ delimit . ", " }}</div>
+        {{ end }}
+        <span class="talk-date">{{ partial "talk-dates.html" (dict "page" $page) }}</span>
+        {{ with $page.Params.event }}
+            <span class="middot-divider mr-2 ml-2">&middot;</span>
+            <span class="talk-event">{{ . | markdownify }}</span>
+        {{ end }}
+        {{ with $page.Params.location }}
+            <span class="middot-divider mr-2 ml-2">&middot;</span>
+            <span class="talk-location">{{ . | markdownify }}</span>
+        {{ end }}
+    </div>
+
+    <!-- Title -->
+    <h2 class="talk-title text-2xl font-bold text-gray-900 dark:text-white mb-3">
+        <a href="{{ $page.Permalink }}" class="hover:text-blue-600 transition-colors">{{ $page.Title }}</a>
+    </h2>
+
+    <!-- Summary / Abstract -->
+    <div class="talk-summary text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+        {{ with $page.Params.summary }}
+            {{ . | markdownify }}
+        {{ else with $page.Params.abstract }}
+            {{ . | markdownify | truncate 350 }}
+        {{ else }}
+            {{ $page.Summary | truncate 350 }}
+        {{ end }}
+    </div>
+
+    <!-- Links Section -->
+    {{ partial "talk-links.html" (dict "page" $page) }}
+</div>

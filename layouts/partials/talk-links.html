@@ -1,0 +1,35 @@
+{{ $page := .page }}
+{{ $talkLinks := slice }}
+
+{{/* Links defined by a dedicated `url_*` field */}}
+{{ $fields := slice
+    (dict "param" "url_pdf" "name" "PDF")
+    (dict "param" "url_slides" "name" "Slides")
+    (dict "param" "url_code" "name" "Code")
+    (dict "param" "url_video" "name" "Video")
+}}
+{{ range $fields }}
+    {{ $name := .name }}
+    {{ with index $page.Params .param }}
+        {{ $url := . }}
+        {{/**
+          HTML slides cannot be Page Resources (see `config/_default/module.toml`):
+          publish the file ourselves, at the same URL as if it were one.
+        **/}}
+        {{ $path := path.Join $page.File.Dir $url }}
+        {{ $file := path.Join "content" $path }}
+        {{ if and (strings.HasSuffix $url ".html") (fileExists $file) }}
+            {{ $url = (os.ReadFile $file | resources.FromString $path).RelPermalink }}
+        {{ end }}
+        {{ $talkLinks = $talkLinks | append (dict "url" $url "name" $name) }}
+    {{ end }}
+{{ end }}
+
+{{/* Custom Links */}}
+{{ range $page.Params.links }}
+    {{ $talkLinks = $talkLinks | append (dict "url" .url "name" .name "icon" .icon) }}
+{{ end }}
+
+{{ with $talkLinks }}
+    {{ partial "list-links.html" (dict "page" $page "links" .) }}
+{{ end }}

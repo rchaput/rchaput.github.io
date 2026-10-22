@@ -1,0 +1,45 @@
+{{/**
+  This partial returns the date (and optionally, the times) of a talk, as text.
+
+  It expects as input a dictionary with 2 keys.
+  - `page` (mandatory) the Page context of the talk, with the following params:
+    - `date`: the start of the talk;
+    - `date_end` (optional): the end of the talk;
+    - `all_day` (optional): if true, the times are never shown.
+  - `show_time` (optional) whether to show the start and end times.
+
+  Examples: "Mar 18, 2026", "Mar 18, 2026, 14:00 – 17:15",
+  "Mar 18, 2026 – Mar 20, 2026".
+**/}}
+
+{{ $page := .page }}
+{{ $show_time := and .show_time (not $page.Params.all_day) }}
+{{ $date_format := "Jan 2, 2006" }}
+{{ $time_format := "15:04" }}
+
+{{ $start := $page.Date }}
+{{ $text := $start.Format $date_format }}
+{{ if $show_time }}
+  {{ $text = printf "%s, %s" $text ($start.Format $time_format) }}
+{{ end }}
+
+{{ with $page.Params.date_end }}
+  {{ $end := time.AsTime . }}
+  {{ $same_day := eq ($start.Format "2006-01-02") ($end.Format "2006-01-02") }}
+  {{ if $end.Before $start }}
+    {{ warnf "Warning: Talk '%s' ends (%s) before it starts (%s); ignoring its end date." $page.File.Path ($end.Format $date_format) ($start.Format $date_format) }}
+  {{ else }}
+    {{ $end_parts := slice }}
+    {{ if not $same_day }}
+      {{ $end_parts = $end_parts | append ($end.Format $date_format) }}
+    {{ end }}
+    {{ if $show_time }}
+      {{ $end_parts = $end_parts | append ($end.Format $time_format) }}
+    {{ end }}
+    {{ with $end_parts }}
+      {{ $text = printf "%s – %s" $text (delimit . ", ") }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{ return $text }}
