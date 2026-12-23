@@ -1,0 +1,11 @@
+# -- Module mounts --
+# Recent Hugo versions refuse raw HTML files in `content/` (`security.allowContent`),
+# because they try to render them as pages rather than copying them.
+# The HTML slides of talks are thus excluded from the content here, and published
+# by the layout instead (see `layouts/partials/talk-links.html`).
+# (Mounting them as `static` or `assets` would break the live reload of `content/`)
+
+[[mounts]]
+  source = "content"
+  target = "content"
+  files = ["! talk/**/*.html"]
