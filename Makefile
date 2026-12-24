@@ -19,9 +19,9 @@ clean:
 # Maintenance
 #############
 
-# Update the Blowfish theme
+# Update the Blowfish theme (and check that the workflow's Hugo version is supported)
 update-blowfish:
-	git submodule update --remote --merge
+	@./scripts/update-blowfish.sh
 
 
 #############

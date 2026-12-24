@@ -48,6 +48,11 @@ Remember to periodically update Blowfish using the following command:
 make update-blowfish
 ```
 
+This updates the theme, proposes to update its npm dependencies, and checks that
+the Hugo version used in the CI/CD workflow is supported by the new version of
+the theme (if not, it proposes to update the workflow). The changes are not
+committed; review them before doing so.
+
 
 ## Technical details
 
